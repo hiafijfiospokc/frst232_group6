@@ -1,0 +1,90 @@
+
+---
+title: "Qatar Cars Data Visualization Report"
+format: html
+---
+
+## Introduction
+
+This report presents visualizations of car manufacturers, vehicle types, prices and horsepower in the Qatar Cars dataset.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+library(tidyverse)
+
+qatarcars <- read_csv(
+  "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2025/2025-12-09/qatarcars.csv"
+)
+```
+
+## 1. Number of Car Models by Manufacturer
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+qatarcars %>%
+  count(make, sort = TRUE) %>%
+  ggplot(aes(x = reorder(make, n), y = n)) +
+  geom_col(fill = "darkgreen") +
+  coord_flip() +
+  labs(
+    title = "Number of Car Models by Manufacturer",
+    x = "Manufacturer",
+    y = "Number of Car Models"
+  ) +
+  theme_minimal()
+```
+
+Toyota has the largest number of car models in this dataset.
+
+## 2. Price Distribution Across Vehicle Types
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+qatarcars %>%
+  ggplot(aes(x = type, y = price, color = type)) +
+  geom_jitter(width = 0.15, size = 2.5, alpha = 0.7) +
+  scale_y_log10(labels = scales::comma) +
+  labs(
+    title = "Price Distribution Across Vehicle Types",
+    x = "Vehicle Type",
+    y = "Price (Log Scale)"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+Vehicle prices vary across different vehicle types.
+
+## 3. Relationship Between Horsepower and Price
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+ggplot(qatarcars, aes(x = horsepower, y = price, color = type)) +
+  geom_point(size = 2.5, alpha = 0.7) +
+  scale_y_log10(labels = scales::comma) +
+  labs(
+    title = "Relationship Between Horsepower and Price",
+    x = "Horsepower",
+    y = "Price (Log Scale)",
+    color = "Vehicle Type"
+  ) +
+  theme_minimal()
+```
+
+The scatter plot shows a general positive relationship between horsepower and price. However, this does not necessarily indicate causation.
+
+## Conclusion
+
+The visualizations show differences in manufacturer representation, vehicle prices and horsepower across the Qatar Cars dataset.

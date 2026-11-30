@@ -1,0 +1,39 @@
+---
+title: "Qatar Cars Data Summary"
+format: html
+---
+
+## Dataset Overview
+
+This report summarizes the Qatar Cars dataset.
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(tidyverse)
+
+qatarcars <- read_csv(
+  "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2025/2025-12-09/qatarcars.csv"
+)
+
+summary_table <- tibble(
+  Metric = c(
+    "Observations",
+    "Variables",
+    "Manufacturers",
+    "Missing Economy Values"
+  ),
+  Value = c(
+    nrow(qatarcars),
+    ncol(qatarcars),
+    n_distinct(qatarcars$make),
+    sum(is.na(qatarcars$economy))
+  )
+)
+
+knitr::kable(summary_table)
+```
+
+## Key Findings
+
+The Qatar Cars dataset contains 105 car models from 31 manufacturers.
+
+There are 15 variables in total. The economy variable has 10 missing values, which should be considered when interpreting fuel economy information.

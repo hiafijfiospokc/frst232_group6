@@ -1,0 +1,310 @@
+---
+title: "Qatar Cars Dataset"
+author: "Jamie Chen, Iris Jiang, Seola Yang, Tonya Wang"
+date: "2026-11-16"
+format: 
+  revealjs:
+    theme: dark
+    reference-location: document
+    footer: "Qatar Cars"
+    width: 1280
+    height: 720
+execute:
+  warning: false
+  message: false
+  echo: false
+---
+
+
+
+```{r}
+library(plotly)
+library(tidyverse)
+```
+
+
+```{r}
+qatarcars <- read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2025/2025-12-09/qatarcars.csv")
+```
+
+# Background
+Research Question
+
+How do car prices and horsepower vary across different vehicle types and manufacturers in the Qatar Cars dataset?
+
+::: {.notes}
+- Car prices
+- Horsepower
+- Vehicle types
+- Different manufacturers
+:::
+
+## About the Dataset
+
+:::{.incremental}
+- Dataset size: 105 rows and 15 columns
+- Source: TidyTuesday — Cars in Qatar (December 9, 2025)
+- Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+- Data includes car manufacturers, models, vehicle types, prices, and horsepower.
+- Source: TidyTuesday (2025), Cars in Qatar.
+[Dataset](https://github.com/rfordatascience/tidytuesday/tree/main/data/2025/2025-12-09) |
+[README](https://github.com/rfordatascience/tidytuesday/blob/main/data/2025/2025-12-09/readme.md) |
+[CSV](https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2025/2025-12-09/qatarcars.csv)
+- **Source:** (TidyTuesday, 2025).
+- Original data source: (Musgrave, 2025).
+:::
+
+::: {.notes}
+- Source: TidyTuesday
+- 105 observations
+- 15 variables
+- CC BY 4.0
+- Car models, prices, horsepower
+:::
+
+## Data Inspection
+
+```{r}
+glimpse(qatarcars)
+
+colSums(is.na(qatarcars))
+```
+The dataset contains 10 missing values in the economy variable. All other variables have no missing values. We retained all observations without removing any data.
+
+Source: TidyTuesday (2025).
+
+::: {.notes}
+- glimpse()
+- colSums(is.na())
+- 10 missing values in economy
+- Other variables: no missing values
+- All observations retained
+:::
+
+## The pipeline
+
+```{r}
+#| echo: true
+
+qatarcars %>%
+  group_by(make) %>%
+  summarise(number_of_cars = n())
+```
+
+Source: TidyTuesday (2025).
+
+::: {.notes}
+- group_by(make)
+- summarise()
+- Count cars by manufacturer
+- Compare manufacturers
+:::
+# Finding
+
+## Manufacturer Distribution
+```{r}
+#| fig-width: 18
+#| fig-height: 10
+#| out-width: "100%"
+#| fig-align: center
+qatarcars %>%
+  count(make, sort = TRUE) %>%
+  ggplot(aes(x = reorder(make, n), y = n)) +
+  geom_col(fill = "darkgreen") +
+  coord_flip() +
+  labs(
+    title = "Number of Car Models by Manufacturer",
+    x = "Manufacturer",
+    y = "Number of Car Models"
+  )
+```
+
+<div style="font-size: 0.5em; line-height: 1.3; text-align: left;">
+
+Toyota appears most frequently in the dataset, followed by Kia. Several other manufacturers, including MG, Mercedes-Benz, and BMW, also have multiple models represented. However, the number of models in this dataset does not necessarily reflect each manufacturer's actual market share in Qatar.
+
+Source: TidyTuesday (2025); visualization created by the authors using ggplot2 (Wickham, 2016).
+
+</div>
+
+::: {.notes}
+- Toyota: most frequent
+- Kia: second
+- MG, Mercedes-Benz, BMW
+- Model count ≠ market share
+:::
+
+## Manufacturers vehicle types
+```{r}
+#| fig-width: 18
+#| fig-height: 10
+#| out-width: "100%"
+#| fig-align: center
+
+qatarcars %>%
+  ggplot(aes(x = make, fill = type)) +
+  geom_bar() +
+  coord_flip() +
+  labs(
+    title = "Vehicle Types Across Manufacturers",
+    x = "Manufacturer",
+    y = "Number of Car Models",
+    fill = "Vehicle Type"
+  )
+
+
+```
+
+<div style="font-size: 0.5em; line-height: 1.25; text-align: left;">
+
+The chart shows that manufacturers offer different numbers and combinations of vehicle types. Toyota has a relatively large representation across the dataset, while other manufacturers appear in fewer vehicle-type categories. This suggests that the variety of vehicle types differs among manufacturers in this sample.
+
+Source: TidyTuesday (2025); visualization created by the authors using ggplot2 (Wickham, 2016).
+
+</div>
+
+::: {.notes}
+- Different vehicle combinations
+- Different numbers of models
+- Toyota: relatively large representation
+- Variety differs by manufacturer
+:::
+
+## Price Distribution by Vehicle Type
+
+```{r}
+#| fig-width: 18
+#| fig-height: 10
+#| out-width: 100%
+#| fig-align: center
+
+qatarcars %>%
+  ggplot(aes(x = type, y = price, color = type)) +
+  geom_jitter(
+    width = 0.15,
+    size = 2.5,
+    alpha = 0.7
+  ) +
+  scale_y_log10(
+    labels = scales::comma
+  ) +
+  labs(
+    title = "Price Distribution Across Vehicle Types",
+    x = "Vehicle Type",
+    y = "Price (Log Scale)"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = "none"
+  )
+```
+
+::: {style="font-size: 0.55em; line-height: 1.2;"}
+
+The chart shows differences in price distributions across vehicle types. Coupe models include some of the highest-priced observations and show a wide price range. Hatchbacks are generally concentrated at lower prices, while sedans and SUVs show broader price distributions. However, the relatively small sample size means these patterns should be interpreted with caution.
+
+Source: TidyTuesday (2025); visualization created by the authors using ggplot2 (Wickham, 2016).
+
+:::
+
+::: {.notes}
+- Coupe: highest-priced observations
+- Hatchback: generally lower prices
+- Sedan and SUV: broader distributions
+- Small sample size
+:::
+## Horsepower and Price
+
+```{r}
+#| fig-width: 18
+#| fig-height: 10
+#| out-width: 100%
+#| fig-align: center
+ggplot(qatarcars, aes(x = horsepower, y = price, color = type)) +
+  geom_point(size = 2.5, alpha = 0.7) +
+  scale_y_log10(labels = scales::comma) +
+  labs(
+    title = "Relationship Between Horsepower and Price",
+    x = "Horsepower",
+    y = "Price (Log Scale)",
+    color = "Vehicle Type"
+  ) +
+  theme_minimal()
+
+```
+
+::: {style="font-size: 0.55em; line-height: 1.2;"}
+
+The scatter plot suggests a general positive relationship between horsepower and price: cars with higher horsepower tend to have higher prices in this dataset. However, there are exceptions, and some observations may influence the overall pattern. This relationship does not mean that higher horsepower directly causes a higher price.
+
+Source: TidyTuesday (2025); visualization created by the authors using ggplot2 (Wickham, 2016).
+
+:::
+
+::: {.notes}
+- Positive relationship
+- Higher horsepower → generally higher price
+- Some exceptions
+- Association ≠ causation
+:::
+# Conclusion
+What we found
+
+The analysis shows that car prices generally increase with horsepower. Coupe models include some of the highest-priced vehicles, while most cars are concentrated in the lower horsepower and price ranges. Different vehicle types show different price patterns. However, some extreme values may influence the results, and the dataset is relatively small. Therefore, these findings should be interpreted with caution.
+
+
+::: {.notes}
+- Horsepower and price: positive relationship
+- Coupe: some highest-priced cars
+- Vehicle type affects price patterns
+- Interpret with caution
+:::
+
+# Limitations
+
+Our analysis has several limitations:
+
+- The dataset contains only 105 car models, so it may not represent the entire Qatar car market.
+- Some economy values are missing (10 observations).
+- The analysis describes associations between vehicle characteristics and prices, but does not establish causation.
+- The dataset may not reflect current car prices or market conditions.
+
+::: {.notes}
+- Small dataset: 105 models
+- 10 missing economy values
+- No causal conclusions
+- May not represent current Qatar market
+:::
+
+# Acknowledgements
+
+We would like to acknowledge:
+
+- TidyTuesday for providing the Qatar Cars dataset.
+- The developers of R and the packages used in this analysis.
+- Our group members for their contributions to data analysis, visualization, and presentation.
+
+AI tools were used to assist with wording and clarity. All data analysis, visualizations, and interpretations were completed and reviewed by the group.
+
+Thank you to everyone who contributed to this project.
+
+::: {.notes}
+- TidyTuesday
+- R and package developers
+- Group members
+- Data analysis and visualization
+:::
+
+# References
+
+- TidyTuesday. (2025, December 9). *Cars in Qatar* [Data set]. GitHub. https://github.com/rfordatascience/tidytuesday/tree/main/data/2025/2025-12-09
+
+- R Core Team. (2026). R: A Language and Environment for Statistical Computing. R Foundation for Statistical Computing, Vienna, Austria. https://doi.org/10.32614/R.manuals
+
+- Wickham, H., Averick, M., Bryan, J., Chang, W., McGowan, L. D., François, R., Grolemund, G., Hayes, A., Henry, L., Hester, J., Kuhn, M., Pedersen, T. L., Miller, E., Bache, S. M., Müller, K., Ooms, J., Robinson, D., Seidel, D. P., ... Yutani, H. (2019). Welcome to the tidyverse. *Journal of Open Source Software, 4*(43), 1686. https://doi.org/10.21105/joss.01686
+
+- Musgrave, P. (2025). Defaulting to inclusion: Producing sample datasets for the global data science classroom. *Journal of Political Science Education*. https://doi.org/10.1080/15512169.2025.2572320
+
+- Wickham, H. (2016). ggplot2: Elegant Graphics for Data Analysis. Springer-Verlag New York.
+  
+# Thank you
